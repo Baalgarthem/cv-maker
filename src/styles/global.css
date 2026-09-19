@@ -37,6 +37,9 @@ input[type="color"] { width: 100%; height: 36px; padding: 2px; border: 1px solid
 .template-card p, .future-note, .control-help { margin: 4px 0 0; color: #707988; font-size: .75rem; line-height: 1.45; }
 .future-note { margin-top: 12px; }
 .section-list { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.section-text-size-control { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; margin-top: 14px; padding: 10px; border: 1px solid #dedad2; border-radius: 4px; background: white; font-size: .83rem; }
+.section-text-size-control output { font-variant-numeric: tabular-nums; color: #6b6258; }
+.section-text-size-control input { grid-column: 1 / -1; width: 100%; }
 .section-list li { display: grid; grid-template-columns: 20px 1fr auto; gap: 8px; align-items: center; padding: 10px; border: 1px solid #dedad2; border-radius: 4px; background: white; font-size: .83rem; transition: opacity .15s, transform .15s; }
 .section-list li.is-dragging { opacity: .45; transform: scale(.98); }
 .drag-handle { color: #9a6b35; cursor: grab; font-size: 1.1rem; }
@@ -144,6 +147,13 @@ input[type="color"] { width: 100%; height: 36px; padding: 2px; border: 1px solid
 .sidebar-sections .resume-section h2 { margin-bottom: 3mm; font-size: var(--resume-sidebar-heading-size); }
 .sidebar-sections .entry-heading { flex-direction: column; gap: 1mm; }
 .sidebar-sections .entry-heading h3 { font-size: var(--resume-sidebar-subheading-size); }
+.sidebar-sections .entry-title,
+.sidebar-sections .shrink-left,
+.sidebar-sections .skills-classic-label,
+.sidebar-sections .treemap-level-root { font-size: var(--resume-sidebar-subheading-size) !important; }
+.entry-tags { display: flex; flex-wrap: wrap; gap: 1.5mm; margin-top: 2mm; opacity: .52; font-size: 4pt; font-style: italic; }
+.entry-tags span { padding: .4mm 1.3mm; border: 1px solid color-mix(in srgb, var(--resume-text) 28%, transparent); border-radius: 999px; }
+.experience-highlight { margin: 1.5mm 0 !important; color: color-mix(in srgb, var(--resume-text) 72%, transparent); font-size: .86em; font-style: italic; }
 .pdf-hint { text-align: center; color: #606873; font-size: .76rem; }
 .form-backdrop { position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: 24px; background: rgb(15 24 39 / 68%); backdrop-filter: blur(4px); }
 .data-form-dialog { width: min(1080px, 100%); max-height: calc(100vh - 48px); overflow: auto; border-radius: 9px; background: #f7f5f1; box-shadow: 0 30px 90px rgb(0 0 0 / 35%); }
@@ -163,6 +173,14 @@ input[type="color"] { width: 100%; height: 36px; padding: 2px; border: 1px solid
 .data-form-dialog input:not([type="checkbox"]), .data-form-dialog textarea, .data-form-dialog select { width: 100%; border: 1px solid #c9c4ba; border-radius: 4px; padding: 10px 11px; color: #17243b; background: #fff; }
 .data-form-dialog input:focus, .data-form-dialog textarea:focus, .data-form-dialog select:focus { outline: 2px solid rgb(166 118 62 / 35%); border-color: #a6763e; }
 .data-form-dialog input:disabled { color: #9298a1; background: #eeece8; }
+.skill-editor { position: relative; display: grid; gap: 8px; }
+.skill-editor .field-help { position: absolute; z-index: 3; left: 0; bottom: calc(100% + 6px); justify-self: auto; width: min(440px, 100%); margin: 0; padding: 8px 10px; border-radius: 4px; color: white; background: #17243b; box-shadow: 0 5px 16px rgb(23 36 59 / 22%); font-size: .72rem; line-height: 1.4; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s .9s, visibility 0s 1.05s; }
+.skill-editor:hover .field-help, .skill-editor:focus-within .field-help { opacity: 1; visibility: visible; transition-delay: .9s, .9s; }
+.skill-add-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.skill-add-row button { min-width: 86px; border: 0; border-radius: 4px; color: white; background: #17243b; font-weight: 700; }
+.skill-list { display: flex; flex-wrap: wrap; gap: 6px; min-height: 38px; padding: 8px; border: 1px solid #dedad2; border-radius: 4px; background: #faf9f7; }
+.skill-chip { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 999px; color: #4f4030; background: #eee3d4; font-size: .72rem; }
+.skill-chip button { padding: 0; border: 0; color: #8f4b4b; background: transparent; font-weight: 800; }
 .license-label-wrap { display: flex; align-items: center; gap: 8px; }
 .add-small-btn, .remove-small-btn { display: inline-flex; justify-content: center; align-items: center; width: 20px; height: 20px; border: 1px solid #bcae9d; border-radius: 4px; color: #fff; background: #9a6b35; font-size: 1rem; font-weight: 700; line-height: 1; padding: 0; }
 .remove-small-btn { border-color: #d2b9b9; color: #9a5151; background: #fff; }
@@ -243,6 +261,13 @@ input[type="color"] { width: 100%; height: 36px; padding: 2px; border: 1px solid
   column-gap: 24px;
   position: relative;
 }
+.template-mindmap .mindmap-col-left,
+.template-mindmap .mindmap-col-right {
+  display: grid;
+  align-content: start;
+  gap: var(--resume-vertical-section-gap);
+}
+.resume-page:not(.template-mindmap) .main-sections > div + div { margin-top: var(--resume-vertical-section-gap); }
 /* The central stem */
 .template-mindmap .main-sections::before {
   content: '';
@@ -267,19 +292,196 @@ input[type="color"] { width: 100%; height: 36px; padding: 2px; border: 1px solid
   text-transform: uppercase;
   letter-spacing: 0.1em;
   border: none;
-  padding: 0;
+  padding: 1.2mm 2.4mm;
   margin-bottom: var(--resume-item-spacing);
   position: relative;
   display: inline-block;
+  border: 1px solid color-mix(in srgb, var(--resume-accent) 38%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--resume-accent) 8%, var(--resume-page));
 }
 .template-mindmap .resume-section h2::after {
   content: '';
   position: absolute;
-  bottom: -4px;
+  bottom: -5px;
   height: var(--line-thickness);
   width: 60%;
   background: var(--resume-separator-color);
   opacity: 0.4;
+}
+.template-mindmap .mindmap-branch-left,
+.template-mindmap .mindmap-branch-right { break-inside: avoid; }
+.template-mindmap .resume-entry,
+.template-mindmap .treemap-group-entry,
+.template-mindmap .sidebar-treemap-entry,
+.template-mindmap .skills-classic-row,
+.template-mindmap .lang-entry-row,
+.template-mindmap .portfolio-entry-row {
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--resume-accent) 4%, transparent);
+}
+.template-mindmap .resume-entry,
+.template-mindmap .treemap-group-entry,
+.template-mindmap .sidebar-treemap-entry { padding: 1.5mm 2mm; }
+.template-mindmap .treemap-level-root { font-weight: 750 !important; }
+.template-mindmap .treemap-item-row,
+.template-mindmap .entry-heading { flex-wrap: nowrap !important; }
+.template-mindmap .treemap-name,
+.template-mindmap .entry-title { min-width: 0; }
+.template-mindmap .ghost-date { flex: none; white-space: nowrap; }
+
+
+/* =========================================================
+   HIERARCHICAL TREE MAP (Clean, unbroken CSS tree lines)
+   ========================================================= */
+.treemap-group-entry {
+  position: relative;
+  margin-bottom: 2px;
+}
+
+.treemap-level-root {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-weight: 650;
+  color: var(--resume-text);
+}
+
+.treemap-root-icon {
+  color: var(--resume-accent);
+  font-size: 0.95em;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.treemap-root-title {
+  min-width: 0;
+}
+
+.treemap-branches {
+  position: relative;
+  margin-left: 7px;
+  padding-left: 14px;
+  margin-top: 3px;
+  border-left: none !important;
+  border-right: none !important;
+}
+
+.treemap-item-wrapper {
+  position: relative;
+  padding: 2px 0;
+}
+
+/* Continuous vertical stem for item: top to bottom */
+.treemap-item-wrapper::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 0;
+  bottom: 0;
+  width: var(--line-thickness, 1.5px);
+  background: var(--resume-separator-color, currentColor);
+}
+
+/* Last child: stops vertical line at connector (no overshooting!) */
+.treemap-item-wrapper:last-child::before {
+  bottom: auto;
+  height: 9px;
+}
+
+/* Horizontal branch connector */
+.treemap-item-wrapper::after {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 9px;
+  width: 11px;
+  height: var(--line-thickness, 1.5px);
+  background: var(--resume-separator-color, currentColor);
+}
+
+.treemap-item-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.92em;
+  font-weight: 500;
+  color: var(--resume-text);
+  line-height: 1.35;
+}
+
+.treemap-name {
+  min-width: 0;
+}
+
+/* Sub-branches (activities, credential links, tags) */
+.treemap-sub-branches {
+  position: relative;
+  margin-left: 4px;
+  padding-left: 12px;
+  margin-top: 3px;
+  margin-bottom: 2px;
+}
+
+.treemap-sub-item-wrapper {
+  position: relative;
+  padding: 1.5px 0;
+}
+
+.treemap-sub-item-wrapper::before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 0;
+  bottom: 0;
+  width: var(--line-thickness, 1.5px);
+  background: var(--resume-separator-color, currentColor);
+  opacity: 0.6;
+}
+
+.treemap-sub-item-wrapper:last-child::before {
+  bottom: auto;
+  height: 8px;
+}
+
+.treemap-sub-item-wrapper::after {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 8px;
+  width: 9px;
+  height: var(--line-thickness, 1.5px);
+  background: var(--resume-separator-color, currentColor);
+  opacity: 0.6;
+}
+
+.treemap-sub-item-row {
+  display: flex;
+  align-items: baseline;
+  font-size: 0.86em;
+  line-height: 1.3;
+  color: var(--resume-text);
+  opacity: 0.88;
+}
+
+.treemap-activity-text {
+  word-break: break-word;
+}
+
+.treemap-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.treemap-tag-badge {
+  font-size: 0.82em;
+  font-style: italic;
+  opacity: 0.75;
+  background: color-mix(in srgb, var(--resume-accent) 8%, transparent);
+  padding: 0 4px;
+  border-radius: 3px;
 }
 
 /* =========================================================
@@ -447,7 +649,7 @@ input[type="color"] { width: 100%; height: 36px; padding: 2px; border: 1px solid
   flex: 1 1 auto !important;
 }
 
-/* Left side Tree Map (Secondary / Dates ← Name ← Mirrored Branch Symbol ──┤) */
+/* Left side Tree Map (Secondary / Dates ← Name ← Mirrored Stem & Connector) */
 .template-mindmap .mindmap-branch-left .treemap-level-root,
 .template-mindmap .main-sections > div[data-side="left"] .treemap-level-root {
   display: flex !important;
@@ -457,6 +659,7 @@ input[type="color"] { width: 100%; height: 36px; padding: 2px; border: 1px solid
   gap: 6px !important;
   text-align: right !important;
 }
+
 .template-mindmap .mindmap-branch-left .treemap-branches,
 .template-mindmap .main-sections > div[data-side="left"] .treemap-branches {
   margin-left: 0 !important;
@@ -464,9 +667,30 @@ input[type="color"] { width: 100%; height: 36px; padding: 2px; border: 1px solid
   padding-left: 0 !important;
   padding-right: 14px !important;
   border-left: none !important;
-  border-right: var(--line-thickness) solid var(--resume-separator-color) !important;
+  border-right: none !important;
   text-align: right !important;
 }
+
+.template-mindmap .mindmap-branch-left .treemap-item-wrapper::before,
+.template-mindmap .main-sections > div[data-side="left"] .treemap-item-wrapper::before {
+  left: auto !important;
+  right: -14px !important;
+}
+
+.template-mindmap .mindmap-branch-left .treemap-item-wrapper:last-child::before,
+.template-mindmap .main-sections > div[data-side="left"] .treemap-item-wrapper:last-child::before {
+  bottom: auto !important;
+  height: 9px !important;
+}
+
+.template-mindmap .mindmap-branch-left .treemap-item-wrapper::after,
+.template-mindmap .main-sections > div[data-side="left"] .treemap-item-wrapper::after {
+  left: auto !important;
+  right: -14px !important;
+  top: 9px !important;
+  width: 11px !important;
+}
+
 .template-mindmap .mindmap-branch-left .treemap-item-row,
 .template-mindmap .main-sections > div[data-side="left"] .treemap-item-row {
   display: flex !important;
@@ -476,42 +700,61 @@ input[type="color"] { width: 100%; height: 36px; padding: 2px; border: 1px solid
   gap: 6px !important;
   text-align: right !important;
 }
-.template-mindmap .mindmap-branch-left .treemap-tick,
-.template-mindmap .main-sections > div[data-side="left"] .treemap-tick {
-  position: absolute !important;
-  right: -14px !important;
-  left: auto !important;
-  top: 10px !important;
-  width: 10px !important;
-  height: 1.5px !important;
-  background: var(--resume-separator-color) !important;
-}
-.template-mindmap .mindmap-branch-left .treemap-symbol,
-.template-mindmap .main-sections > div[data-side="left"] .treemap-symbol {
-  display: inline-block !important;
-  transform: scaleX(-1) !important;
-  color: var(--resume-accent) !important;
-  font-family: monospace !important;
-  margin-left: 4px !important;
-  margin-right: 0 !important;
-  flex-shrink: 0 !important;
-}
+
 .template-mindmap .mindmap-branch-left .treemap-name,
 .template-mindmap .main-sections > div[data-side="left"] .treemap-name {
   text-align: right !important;
 }
+
 .template-mindmap .mindmap-branch-left .treemap-item-row .ghost-date,
 .template-mindmap .main-sections > div[data-side="left"] .treemap-item-row .ghost-date {
   text-align: right !important;
 }
-.template-mindmap .mindmap-branch-left .treemap-sub-branch,
-.template-mindmap .main-sections > div[data-side="left"] .treemap-sub-branch {
+
+.template-mindmap .mindmap-branch-left .treemap-sub-branches,
+.template-mindmap .main-sections > div[data-side="left"] .treemap-sub-branches {
   margin-left: 0 !important;
-  margin-right: 18px !important;
+  margin-right: 4px !important;
+  padding-left: 0 !important;
+  padding-right: 12px !important;
+  border-left: none !important;
+  border-right: none !important;
+  text-align: right !important;
+}
+
+.template-mindmap .mindmap-branch-left .treemap-sub-item-wrapper::before,
+.template-mindmap .main-sections > div[data-side="left"] .treemap-sub-item-wrapper::before {
+  left: auto !important;
+  right: -12px !important;
+}
+
+.template-mindmap .mindmap-branch-left .treemap-sub-item-wrapper:last-child::before,
+.template-mindmap .main-sections > div[data-side="left"] .treemap-sub-item-wrapper:last-child::before {
+  bottom: auto !important;
+  height: 8px !important;
+}
+
+.template-mindmap .mindmap-branch-left .treemap-sub-item-wrapper::after,
+.template-mindmap .main-sections > div[data-side="left"] .treemap-sub-item-wrapper::after {
+  left: auto !important;
+  right: -12px !important;
+  top: 8px !important;
+  width: 9px !important;
+}
+
+.template-mindmap .mindmap-branch-left .treemap-sub-item-row,
+.template-mindmap .main-sections > div[data-side="left"] .treemap-sub-item-row {
   display: flex !important;
   flex-direction: row-reverse !important;
   justify-content: flex-start !important;
   text-align: right !important;
+}
+
+.template-mindmap .mindmap-branch-left .treemap-tags-row,
+.template-mindmap .main-sections > div[data-side="left"] .treemap-tags-row {
+  display: flex !important;
+  flex-direction: row-reverse !important;
+  justify-content: flex-start !important;
 }
 
 /* Left side Skills, Links, Languages and Portfolio */

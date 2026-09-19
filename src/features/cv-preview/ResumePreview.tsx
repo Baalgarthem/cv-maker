@@ -62,6 +62,15 @@ interface GroupedExperience {
   items: WorkExperience[];
 }
 
+
+function splitSkills(skillsString?: string): string[] {
+  if (!skillsString) return [];
+  return skillsString
+    .split(/[,;\n•]+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 function groupExperienceByCompany(experiences: WorkExperience[]): GroupedExperience[] {
   const map = new Map<string, { companyName: string; items: WorkExperience[] }>();
   (experiences || []).forEach((exp) => {
@@ -123,36 +132,45 @@ export function ResumePreview({ document }: ResumePreviewProps) {
             <ResumeSection title={t("experience")}>
               <div className={isSidebar ? "sidebar-treemap-list" : "main-treemap-list"} style={{ display: "grid", gap: "calc(var(--resume-item-spacing) * 1.1)" }}>
                 {grouped.map((group, groupIdx) => (
-                  <div key={groupIdx} className="treemap-group-entry" style={{ marginBottom: "2px" }}>
-                    <div className="treemap-level-root" style={{ display: "flex", alignItems: "baseline", gap: "6px", fontWeight: 600, fontSize: isSidebar ? "0.9em" : "1em", color: "var(--resume-text)" }}>
-                      <span style={{ color: "var(--resume-accent)", fontFamily: "monospace", fontSize: "0.9em", flexShrink: 0 }}>🏢</span>
-                      <span>{group.companyName}</span>
+                  <div key={groupIdx} className="treemap-group-entry">
+                    <div className="treemap-level-root">
+                      <span className="treemap-root-icon">🏢</span>
+                      <span className="treemap-root-title">{group.companyName}</span>
                     </div>
-                    <div className="treemap-branches" style={{ marginLeft: "7px", paddingLeft: "14px", borderLeft: "1.5px solid var(--resume-separator-color)", marginTop: "3px" }}>
-                      {group.items.map((exp, expIdx) => {
+                    <div className="treemap-branches">
+                      {group.items.map((exp) => {
                         const formattedDate = formatPeriod(exp.startDate, exp.endDate, exp.isCurrent, t);
-                        const isLast = expIdx === group.items.length - 1;
                         return (
-                          <div key={exp.id} className="treemap-item-wrapper" style={{ position: "relative", marginBottom: isLast ? "0" : "8px", paddingTop: "2px" }}>
-                            <div className="treemap-item-row" style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "6px", fontSize: isSidebar ? "0.85em" : "0.95em", fontWeight: 500, color: "var(--resume-text)" }}>
-                              <span className="treemap-tick" style={{ position: "absolute", left: "-14px", top: "10px", width: "10px", height: "1.5px", background: "var(--resume-separator-color)" }}></span>
-                              <span className="treemap-symbol" style={{ color: "var(--resume-accent)", fontFamily: "monospace", fontSize: "0.85em", flexShrink: 0 }}>{isLast ? "└──" : "├──"}</span>
+                          <div key={exp.id} className="treemap-item-wrapper">
+                            <div className="treemap-item-row">
                               <span className="treemap-name">{exp.context || exp.companyName}</span>
                               {showExpDates && formattedDate && (
-                                <span className="ghost-date" style={{ opacity: 0.65, fontSize: "0.85em", fontStyle: "italic", fontWeight: 400 }}>
+                                <span className="ghost-date">
                                   ({formattedDate})
                                 </span>
                               )}
                             </div>
                             {exp.tags && exp.tags.length > 0 && (
-                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', margin: '2px 0 4px 18px', opacity: 0.6, fontSize: '0.8em' }}>
-                                {exp.tags.map(tag => <span key={tag} style={{ fontStyle: 'italic' }}>• {tag}</span>)}
+                              <div className="treemap-sub-branches treemap-tags-branch">
+                                <div className="treemap-sub-item-wrapper">
+                                  <div className="treemap-sub-item-row treemap-tags-row">
+                                    {exp.tags.map(tag => (
+                                      <span key={tag} className="treemap-tag-badge">{tag}</span>
+                                    ))}
+                                  </div>
+                                </div>
                               </div>
                             )}
                             {exp.activities && exp.activities.length > 0 && (
-                              <ul style={{ margin: "2px 0 0", paddingLeft: "22px", fontSize: isSidebar ? "0.82em" : "0.9em" }}>
-                                {exp.activities.filter(Boolean).map((act, i) => <li key={i}>{act}</li>)}
-                              </ul>
+                              <div className="treemap-sub-branches treemap-activities-branch">
+                                {exp.activities.filter(Boolean).map((act, i) => (
+                                  <div key={i} className="treemap-sub-item-wrapper">
+                                    <div className="treemap-sub-item-row">
+                                      <span className="treemap-activity-text">{act}</span>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
                             )}
                           </div>
                         );
@@ -218,23 +236,20 @@ export function ResumePreview({ document }: ResumePreviewProps) {
             <ResumeSection title={t("education")}>
               <div className={isSidebar ? "sidebar-treemap-list" : "main-treemap-list"} style={{ display: "grid", gap: "calc(var(--resume-item-spacing) * 1.1)" }}>
                 {grouped.map((group, groupIdx) => (
-                  <div key={groupIdx} className="treemap-group-entry" style={{ marginBottom: "2px" }}>
-                    <div className="treemap-level-root" style={{ display: "flex", alignItems: "baseline", gap: "6px", fontWeight: 600, fontSize: isSidebar ? "0.9em" : "1em", color: "var(--resume-text)" }}>
-                      <span style={{ color: "var(--resume-accent)", fontFamily: "monospace", fontSize: "0.9em", flexShrink: 0 }}>📁</span>
-                      <span>{group.institution}</span>
+                  <div key={groupIdx} className="treemap-group-entry">
+                    <div className="treemap-level-root">
+                      <span className="treemap-root-icon">📁</span>
+                      <span className="treemap-root-title">{group.institution}</span>
                     </div>
-                    <div className="treemap-branches" style={{ marginLeft: "7px", paddingLeft: "14px", borderLeft: "1.5px solid var(--resume-separator-color)", marginTop: "3px" }}>
-                      {group.items.map((edu, eduIdx) => {
+                    <div className="treemap-branches">
+                      {group.items.map((edu) => {
                         const formattedDate = formatPeriod(edu.startDate, edu.endDate, edu.isCurrent, t);
-                        const isLast = eduIdx === group.items.length - 1;
                         return (
-                          <div key={edu.id} className="treemap-item-wrapper" style={{ position: "relative", marginBottom: isLast ? "0" : "6px", paddingTop: "2px" }}>
-                            <div className="treemap-item-row" style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "6px", fontSize: isSidebar ? "0.85em" : "0.92em", fontWeight: 500, color: "var(--resume-text)" }}>
-                              <span className="treemap-tick" style={{ position: "absolute", left: "-14px", top: "10px", width: "10px", height: "1.5px", background: "var(--resume-separator-color)" }}></span>
-                              <span className="treemap-symbol" style={{ color: "var(--resume-accent)", fontFamily: "monospace", fontSize: "0.85em", flexShrink: 0 }}>{isLast ? "└──" : "├──"}</span>
+                          <div key={edu.id} className="treemap-item-wrapper">
+                            <div className="treemap-item-row">
                               <span className="treemap-name">{edu.degree}</span>
                               {showEduDates && formattedDate && (
-                                <span className="ghost-date" style={{ opacity: 0.65, fontSize: "0.85em", fontStyle: "italic", fontWeight: 400 }}>
+                                <span className="ghost-date">
                                   ({formattedDate})
                                 </span>
                               )}
@@ -297,24 +312,42 @@ export function ResumePreview({ document }: ResumePreviewProps) {
 
       case "skills": {
         if (style === "treemap") {
+          const hardSkillsList = splitSkills(document.hardSkills);
+          const softSkillsList = splitSkills(document.softSkills);
           return (
             <ResumeSection title={t("skills")}>
               <div className={isSidebar ? "sidebar-treemap-list" : "main-treemap-list"} style={{ display: "grid", gap: "calc(var(--resume-sidebar-section-spacing, 6mm) * 0.9)" }}>
-                {document.hardSkills && (
-                  <div className="sidebar-treemap-entry" style={{ fontSize: "0.85em", lineHeight: 1.3 }}>
-                    <div className="treemap-level-root" style={{ fontWeight: 600, color: "var(--resume-text)" }}>⚡ Habilidades duras</div>
-                    <div className="treemap-branches" style={{ marginLeft: "6px", paddingLeft: "8px", borderLeft: "1.5px solid var(--resume-separator-color)", marginTop: "2px", fontSize: "0.88em", opacity: 0.85 }}>
-                      <span className="treemap-symbol" style={{ color: "var(--resume-accent)", fontFamily: "monospace", marginRight: "3px" }}>└──</span>
-                      <span className="treemap-name">{document.hardSkills}</span>
+                {hardSkillsList.length > 0 && (
+                  <div className="treemap-group-entry">
+                    <div className="treemap-level-root">
+                      <span className="treemap-root-icon">⚡</span>
+                      <span className="treemap-root-title">Habilidades duras</span>
+                    </div>
+                    <div className="treemap-branches">
+                      {hardSkillsList.map((skill, sIdx) => (
+                        <div key={sIdx} className="treemap-item-wrapper">
+                          <div className="treemap-item-row">
+                            <span className="treemap-name">{skill}</span>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 )}
-                {document.softSkills && (
-                  <div className="sidebar-treemap-entry" style={{ fontSize: "0.85em", lineHeight: 1.3 }}>
-                    <div className="treemap-level-root" style={{ fontWeight: 600, color: "var(--resume-text)" }}>💡 Habilidades blandas</div>
-                    <div className="treemap-branches" style={{ marginLeft: "6px", paddingLeft: "8px", borderLeft: "1.5px solid var(--resume-separator-color)", marginTop: "2px", fontSize: "0.88em", opacity: 0.85 }}>
-                      <span className="treemap-symbol" style={{ color: "var(--resume-accent)", fontFamily: "monospace", marginRight: "3px" }}>└──</span>
-                      <span className="treemap-name">{document.softSkills}</span>
+                {softSkillsList.length > 0 && (
+                  <div className="treemap-group-entry">
+                    <div className="treemap-level-root">
+                      <span className="treemap-root-icon">💡</span>
+                      <span className="treemap-root-title">Habilidades blandas</span>
+                    </div>
+                    <div className="treemap-branches">
+                      {softSkillsList.map((skill, sIdx) => (
+                        <div key={sIdx} className="treemap-item-wrapper">
+                          <div className="treemap-item-row">
+                            <span className="treemap-name">{skill}</span>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 )}
@@ -370,11 +403,17 @@ export function ResumePreview({ document }: ResumePreviewProps) {
             <ResumeSection title={t("languages")}>
               <div className={isSidebar ? "sidebar-treemap-list" : "main-treemap-list"} style={{ display: "grid", gap: "calc(var(--resume-sidebar-section-spacing, 6mm) * 0.9)" }}>
                 {(document.languages || []).map((lang) => (
-                  <div key={lang.id} className="sidebar-treemap-entry" style={{ fontSize: "0.85em", lineHeight: 1.3 }}>
-                    <div className="treemap-level-root" style={{ fontWeight: 600, color: "var(--resume-text)" }}>🌐 {lang.name}</div>
-                    <div className="treemap-branches" style={{ marginLeft: "6px", paddingLeft: "8px", borderLeft: "1.5px solid var(--resume-separator-color)", marginTop: "2px", fontSize: "0.88em", color: "var(--resume-accent)", fontWeight: 500 }}>
-                      <span className="treemap-symbol" style={{ color: "var(--resume-accent)", fontFamily: "monospace", marginRight: "3px" }}>└──</span>
-                      <span className="treemap-name">{lang.level}</span>
+                  <div key={lang.id} className="treemap-group-entry">
+                    <div className="treemap-level-root">
+                      <span className="treemap-root-icon">🌐</span>
+                      <span className="treemap-root-title">{lang.name}</span>
+                    </div>
+                    <div className="treemap-branches">
+                      <div className="treemap-item-wrapper">
+                        <div className="treemap-item-row">
+                          <span className="treemap-name" style={{ color: "var(--resume-accent)", fontWeight: 500 }}>{lang.level}</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -419,85 +458,79 @@ export function ResumePreview({ document }: ResumePreviewProps) {
             <ResumeSection title={t("courses")}>
               <div className={isSidebar ? "sidebar-treemap-list" : "main-treemap-list"} style={{ display: "grid", gap: "calc(var(--resume-item-spacing) * 1.1)" }}>
                 {withInstitution.map((group, groupIdx) => (
-                  <div key={groupIdx} className="treemap-group-entry" style={{ marginBottom: "2px" }}>
-                    <div className="treemap-level-root" style={{ display: "flex", alignItems: "baseline", gap: "6px", fontWeight: 600, fontSize: isSidebar ? "0.9em" : "1em", color: "var(--resume-text)" }}>
-                      <span style={{ color: "var(--resume-accent)", fontFamily: "monospace", fontSize: "0.9em", flexShrink: 0 }}>📁</span>
-                      <span>{group.institution}</span>
+                  <div key={groupIdx} className="treemap-group-entry">
+                    <div className="treemap-level-root">
+                      <span className="treemap-root-icon">📁</span>
+                      <span className="treemap-root-title">{group.institution}</span>
                     </div>
-                    <div className="treemap-branches" style={{ marginLeft: "7px", paddingLeft: "14px", borderLeft: "1.5px solid var(--resume-separator-color)", marginTop: "3px" }}>
-                      {group.courses.map((course, cIdx) => {
-                        const isLast = cIdx === group.courses.length - 1;
-                        return (
-                          <div key={course.id} className="treemap-item-wrapper" style={{ position: "relative", marginBottom: isLast ? "0" : "6px", paddingTop: "2px" }}>
-                            <div className="treemap-item-row" style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "6px", fontSize: isSidebar ? "0.85em" : "0.92em", fontWeight: 500, color: "var(--resume-text)" }}>
-                              <span className="treemap-tick" style={{ position: "absolute", left: "-14px", top: "10px", width: "10px", height: "1.5px", background: "var(--resume-separator-color)" }}></span>
-                              <span className="treemap-symbol" style={{ color: "var(--resume-accent)", fontFamily: "monospace", fontSize: "0.85em", flexShrink: 0 }}>{isLast && !course.credentialUrl ? "└──" : "├──"}</span>
-                              <span className="treemap-name">{course.name}</span>
-                              {showCourseDates && course.obtainedOn && (
-                                <span className="ghost-date" style={{ opacity: 0.65, fontSize: "0.85em", fontStyle: "italic", fontWeight: 400 }}>
-                                  ({course.obtainedOn})
-                                </span>
-                              )}
-                            </div>
-                            {course.credentialUrl && (
-                              <div className="treemap-sub-branch" style={{ marginLeft: "18px", marginTop: "2px", fontSize: "0.8em" }}>
-                                <span className="treemap-symbol" style={{ color: "var(--resume-accent)", fontFamily: "monospace", marginRight: "3px" }}>└──</span>
-                                <a 
-                                  href={course.credentialUrl.startsWith("http") ? course.credentialUrl : `https://${course.credentialUrl}`} 
-                                  target="_blank" 
-                                  rel="noopener noreferrer" 
-                                  style={{ opacity: 0.75, color: "var(--resume-accent)", textDecoration: "none" }}
-                                >
-                                  🔗 {t("viewCredential")}
-                                </a>
-                              </div>
+                    <div className="treemap-branches">
+                      {group.courses.map((course) => (
+                        <div key={course.id} className="treemap-item-wrapper">
+                          <div className="treemap-item-row">
+                            <span className="treemap-name">{course.name}</span>
+                            {showCourseDates && course.obtainedOn && (
+                              <span className="ghost-date">
+                                ({course.obtainedOn})
+                              </span>
                             )}
                           </div>
-                        );
-                      })}
+                          {course.credentialUrl && (
+                            <div className="treemap-sub-branches">
+                              <div className="treemap-sub-item-wrapper">
+                                <div className="treemap-sub-item-row">
+                                  <a 
+                                    href={course.credentialUrl.startsWith("http") ? course.credentialUrl : `https://${course.credentialUrl}`} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer" 
+                                    style={{ opacity: 0.75, color: "var(--resume-accent)", textDecoration: "none" }}
+                                  >
+                                    🔗 {t("viewCredential")}
+                                  </a>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      ))}
                     </div>
                   </div>
                 ))}
 
                 {withoutInstitution.length > 0 && (
-                  <div className="treemap-group-entry" style={{ marginTop: withInstitution.length > 0 ? "4px" : "0" }}>
-                    {withInstitution.length > 0 && (
-                      <div className="treemap-level-root" style={{ display: "flex", alignItems: "baseline", gap: "6px", fontWeight: 600, fontSize: isSidebar ? "0.88em" : "0.95em", color: "var(--resume-text)", opacity: 0.9 }}>
-                        <span style={{ color: "var(--resume-accent)", fontFamily: "monospace", fontSize: "0.9em", flexShrink: 0 }}>📜</span>
-                        <span>{t("otherCourses")}</span>
-                      </div>
-                    )}
-                    <div className="treemap-branches" style={{ marginLeft: withInstitution.length > 0 ? "7px" : "0", paddingLeft: withInstitution.length > 0 ? "14px" : "0", borderLeft: withInstitution.length > 0 ? "1.5px solid var(--resume-separator-color)" : "none", marginTop: "3px" }}>
-                      {withoutInstitution.map((course, cIdx) => {
-                        const isLast = cIdx === withoutInstitution.length - 1;
-                        return (
-                          <div key={course.id} className="treemap-item-wrapper" style={{ position: "relative", marginBottom: isLast ? "0" : "6px", paddingTop: "2px" }}>
-                            <div className="treemap-item-row" style={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", gap: "6px", fontSize: isSidebar ? "0.85em" : "0.92em", fontWeight: 500, color: "var(--resume-text)" }}>
-                              {withInstitution.length > 0 && <span className="treemap-tick" style={{ position: "absolute", left: "-14px", top: "10px", width: "10px", height: "1.5px", background: "var(--resume-separator-color)" }}></span>}
-                              <span className="treemap-symbol" style={{ color: "var(--resume-accent)", fontFamily: "monospace", fontSize: "0.85em", flexShrink: 0 }}>{withInstitution.length > 0 ? (isLast && !course.credentialUrl ? "└──" : "├──") : "•"}</span>
-                              <span className="treemap-name">{course.name}</span>
-                              {showCourseDates && course.obtainedOn && (
-                                <span className="ghost-date" style={{ opacity: 0.65, fontSize: "0.85em", fontStyle: "italic", fontWeight: 400 }}>
-                                  ({course.obtainedOn})
-                                </span>
-                              )}
-                            </div>
-                            {course.credentialUrl && (
-                              <div className="treemap-sub-branch" style={{ marginLeft: "18px", marginTop: "2px", fontSize: "0.8em" }}>
-                                <span className="treemap-symbol" style={{ color: "var(--resume-accent)", fontFamily: "monospace", marginRight: "3px" }}>└──</span>
-                                <a 
-                                  href={course.credentialUrl.startsWith("http") ? course.credentialUrl : `https://${course.credentialUrl}`} 
-                                  target="_blank" 
-                                  rel="noopener noreferrer" 
-                                  style={{ opacity: 0.75, color: "var(--resume-accent)", textDecoration: "none" }}
-                                >
-                                  🔗 {t("viewCredential")}
-                                </a>
-                              </div>
+                  <div className="treemap-group-entry">
+                    <div className="treemap-level-root">
+                      <span className="treemap-root-icon">📜</span>
+                      <span className="treemap-root-title">{withInstitution.length > 0 ? (t("otherCourses") || "Otros Cursos") : (t("courses") || "Cursos")}</span>
+                    </div>
+                    <div className="treemap-branches">
+                      {withoutInstitution.map((course) => (
+                        <div key={course.id} className="treemap-item-wrapper">
+                          <div className="treemap-item-row">
+                            <span className="treemap-name">{course.name}</span>
+                            {showCourseDates && course.obtainedOn && (
+                              <span className="ghost-date">
+                                ({course.obtainedOn})
+                              </span>
                             )}
                           </div>
-                        );
-                      })}
+                          {course.credentialUrl && (
+                            <div className="treemap-sub-branches">
+                              <div className="treemap-sub-item-wrapper">
+                                <div className="treemap-sub-item-row">
+                                  <a 
+                                    href={course.credentialUrl.startsWith("http") ? course.credentialUrl : `https://${course.credentialUrl}`} 
+                                    target="_blank" 
+                                    rel="noopener noreferrer" 
+                                    style={{ opacity: 0.75, color: "var(--resume-accent)", textDecoration: "none" }}
+                                  >
+                                    🔗 {t("viewCredential")}
+                                  </a>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      ))}
                     </div>
                   </div>
                 )}
@@ -581,21 +614,26 @@ export function ResumePreview({ document }: ResumePreviewProps) {
             <ResumeSection title={t("portfolio")}>
               <div className={isSidebar ? "sidebar-treemap-list" : "main-treemap-list"} style={{ display: "grid", gap: "calc(var(--resume-sidebar-section-spacing, 6mm) * 0.9)" }}>
                 {document.portfolioLinks.map((link) => (
-                  <div key={link.id} className="sidebar-treemap-entry" style={{ fontSize: "0.85em", lineHeight: 1.3 }}>
-                    <div className="treemap-level-root" style={{ fontWeight: 600, display: "flex", alignItems: "center", gap: "4px", color: "var(--resume-text)" }}>
-                      {link.icon && link.icon !== 'none' && <PortfolioIcon icon={link.icon} />}
-                      <span>{link.label}</span>
+                  <div key={link.id} className="treemap-group-entry">
+                    <div className="treemap-level-root">
+                      <span className="treemap-root-icon">
+                        {link.icon && link.icon !== 'none' ? <PortfolioIcon icon={link.icon} /> : "🔗"}
+                      </span>
+                      <span className="treemap-root-title">{link.label}</span>
                     </div>
-                    <div className="treemap-branches" style={{ marginLeft: "6px", paddingLeft: "8px", borderLeft: "1.5px solid var(--resume-separator-color)", marginTop: "2px", fontSize: "0.8em" }}>
-                      <span className="treemap-symbol" style={{ color: "var(--resume-accent)", fontFamily: "monospace", marginRight: "3px" }}>└──</span>
-                      <a 
-                        href={link.url.startsWith('http') ? link.url : `https://${link.url}`} 
-                        target="_blank" 
-                        rel="noopener noreferrer" 
-                        style={{ opacity: 0.65, color: "inherit", textDecoration: "none", wordBreak: "break-all" }}
-                      >
-                        {link.url}
-                      </a>
+                    <div className="treemap-branches">
+                      <div className="treemap-item-wrapper">
+                        <div className="treemap-item-row">
+                          <a 
+                            href={link.url.startsWith('http') ? link.url : `https://${link.url}`} 
+                            target="_blank" 
+                            rel="noopener noreferrer" 
+                            style={{ opacity: 0.75, color: "inherit", textDecoration: "none", wordBreak: "break-all" }}
+                          >
+                            {link.url}
+                          </a>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -668,6 +706,7 @@ export function ResumePreview({ document }: ResumePreviewProps) {
       }
     }
   };
+
 
   const hasSidebar = template.id === "chronological" || template.id === "mixed";
   const isMindmap = template.id === "mindmap";
