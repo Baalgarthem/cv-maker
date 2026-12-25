@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "../../i18n/LanguageContext";
 import type { Course, PortfolioLink, ResumeDocument, WorkExperience, Education, Language } from "../../types/resume";
 
@@ -25,9 +25,69 @@ const createLink = (): PortfolioLink => ({ id: createId(), icon: "none", label: 
 const createEducation = (): Education => ({ id: createId(), institution: "", degree: "", startDate: "" });
 const createLanguage = (): Language => ({ id: createId(), name: "", level: "" });
 
+const splitSkills = (value: string) => value.split(",").map((skill) => skill.trim()).filter(Boolean);
+
+interface SkillEditorProps {
+  label: string;
+  help: string;
+  value: string;
+  onChange: (value: string) => void;
+  suggestions?: string[];
+  compact?: boolean;
+}
+
+function SkillEditor({ label, help, value, onChange, suggestions = [], compact = false }: SkillEditorProps) {
+  const [input, setInput] = useState("");
+  const skills = splitSkills(value);
+  const listId = useId();
+  const addSkill = () => {
+    const additions = splitSkills(input);
+    if (additions.length === 0) return;
+    const unique = [...skills];
+    additions.forEach((skill) => {
+      if (!unique.some((current) => current.toLocaleLowerCase() === skill.toLocaleLowerCase())) unique.push(skill);
+    });
+    onChange(unique.join(", "));
+    setInput("");
+  };
+
+  return (
+    <div className="skill-editor">
+      <label>{label}
+        <span className="field-help" role="tooltip">{help}</span>
+        <div className="skill-add-row">
+          <input
+            value={input}
+            list={suggestions.length > 0 ? listId : undefined}
+            placeholder={compact ? "Escribe o selecciona una competencia" : "Escribe una habilidad"}
+            onChange={(event) => setInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === ",") {
+                event.preventDefault();
+                addSkill();
+              }
+            }}
+          />
+          <button type="button" onClick={addSkill}>Añadir</button>
+        </div>
+      </label>
+      {suggestions.length > 0 && <datalist id={listId}>{suggestions.map((suggestion) => <option key={suggestion} value={suggestion} />)}</datalist>}
+      <div className="skill-list" aria-label={`${label}: elementos añadidos`}>
+        {skills.length === 0 && <span className="empty-skill-list">Aún no hay elementos.</span>}
+        {skills.map((skill) => (
+          <span className="skill-chip" key={skill}>{skill}<button type="button" aria-label={`Eliminar ${skill}`} onClick={() => onChange(skills.filter((item) => item !== skill).join(", "))}>×</button></span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function DataEntryForm({ document, onCancel, onSave }: DataEntryFormProps) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState<ResumeDocument>(() => structuredClone(document));
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const availableSkills = useMemo(() => [...new Set([...splitSkills(draft.hardSkills || ""), ...splitSkills(draft.softSkills || "")])], [draft.hardSkills, draft.softSkills]);
 
   const updateExperience = (index: number, changes: Partial<WorkExperience>) => {
     setDraft((current) => ({
@@ -78,6 +138,42 @@ export function DataEntryForm({ document, onCancel, onSave }: DataEntryFormProps
     });
   };
 
+  const handlePhotoChange = (file: File | undefined) => {
+    if (!file) return;
+    setPhotoError(null);
+    if (!file.type.startsWith("image/")) {
+      setPhotoError("Selecciona un archivo de imagen válido.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => setPhotoError("No fue posible leer la imagen.");
+    reader.onload = (event) => {
+      const source = event.target?.result;
+      if (typeof source !== "string") {
+        setPhotoError("No fue posible procesar la imagen.");
+        return;
+      }
+      const image = new Image();
+      image.onerror = () => setPhotoError("La imagen no se pudo procesar.");
+      image.onload = () => {
+        const maxSize = 400;
+        const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
+        const canvas = window.document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        const context = canvas.getContext("2d");
+        if (!context) {
+          setPhotoError("No fue posible preparar la imagen.");
+          return;
+        }
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        setDraft((current) => ({ ...current, profile: { ...current.profile, picture: canvas.toDataURL("image/jpeg", 0.8) } }));
+      };
+      image.src = source;
+    };
+    reader.readAsDataURL(file);
+  };
+
   return (
     <div className="form-backdrop" role="presentation">
       <section className="data-form-dialog" role="dialog" aria-modal="true" aria-labelledby="data-form-title">
@@ -115,41 +211,18 @@ export function DataEntryForm({ document, onCancel, onSave }: DataEntryFormProps
               <label>{t("taxId")} <input maxLength={13} placeholder="Opcional" value={draft.profile.rfc ?? ""} onChange={(event) => setDraft((current) => ({ ...current, profile: { ...current.profile, rfc: event.target.value } }))} /></label>
               <label>{t("socialSecurity")} <input maxLength={11} inputMode="numeric" pattern="[0-9]*" placeholder="Opcional" value={draft.profile.socialSecurity ?? ""} onChange={(event) => { const v = event.target.value.replace(/\D/g, '').slice(0, 11); setDraft((current) => ({ ...current, profile: { ...current.profile, socialSecurity: v } })); }} /></label>
               
-              <label>
-                Fotografía (Opcional)
-                <input type="file" accept="image/*" onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  if (file) {
-                    const reader = new FileReader();
-                    reader.onload = (e) => {
-                      const img = new Image();
-                      img.onload = () => {
-                        const canvas = window.document.createElement("canvas");
-                        const MAX_SIZE = 400;
-                        let width = img.width;
-                        let height = img.height;
-                        if (width > height) {
-                          if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; }
-                        } else {
-                          if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
-                        }
-                        canvas.width = width;
-                        canvas.height = height;
-                        const ctx = canvas.getContext("2d");
-                        if (ctx) {
-                          ctx.drawImage(img, 0, 0, width, height);
-                          const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
-                          setDraft((current) => ({ ...current, profile: { ...current.profile, picture: dataUrl } }));
-                        }
-                      };
-                      img.src = e.target?.result as string;
-                    };
-                    reader.readAsDataURL(file);
-                  } else {
-                    setDraft((current) => ({ ...current, profile: { ...current.profile, picture: undefined } }));
-                  }
-                }} />
-              </label>
+              <div className="photo-upload-field">
+                <span>Fotografía (Opcional)</span>
+                <input ref={photoInputRef} className="visually-hidden-input" type="file" accept="image/*" onChange={(event) => handlePhotoChange(event.target.files?.[0])} />
+                <div className="photo-upload-actions">
+                  <button className="secondary-button" type="button" onClick={() => photoInputRef.current?.click()}>
+                    {draft.profile.picture ? "Cambiar fotografía" : "Cargar fotografía"}
+                  </button>
+                  {draft.profile.picture && <button className="remove-button" type="button" onClick={() => { setDraft((current) => ({ ...current, profile: { ...current.profile, picture: undefined } })); if (photoInputRef.current) photoInputRef.current.value = ""; setPhotoError(null); }}>Quitar</button>}
+                </div>
+                {draft.profile.picture && <img className="photo-upload-preview" src={draft.profile.picture} alt="Vista previa de la fotografía de perfil" />}
+                {photoError && <span className="field-error" role="alert">{photoError}</span>}
+              </div>
 
               <div style={{ gridColumn: "1 / -1" }}>
                 <label className="checkbox-field" style={{ marginBottom: draft.profile.hasDrivingLicense ? "12px" : "0" }}>
@@ -255,7 +328,27 @@ export function DataEntryForm({ document, onCancel, onSave }: DataEntryFormProps
                   </div>
                   <label className="checkbox-field"><input type="checkbox" checked={experience.isCurrent} onChange={(event) => updateExperience(experienceIndex, { isCurrent: event.target.checked, endDate: event.target.checked ? "" : experience.endDate })} />Trabajo actualmente aquí</label>
                   <label className="full-field">Contexto<textarea rows={3} value={experience.context} onChange={(event) => updateExperience(experienceIndex, { context: event.target.value })} /></label>
-                  <label className="full-field">Etiquetas (separadas por comas)<input type="text" placeholder="Ej: Liderazgo, Ventas, Excel" value={experience.tags?.join(', ') || ''} onChange={(event) => updateExperience(experienceIndex, { tags: event.target.value.split(',').map(t => t.trim()).filter(Boolean) })} /></label>
+                  <div className="full-field">
+                    <SkillEditor
+                      compact
+                      label="Incluir competencias"
+                      help="Reutiliza habilidades duras o blandas ya capturadas. Empieza a escribir para ver coincidencias y pulsa Añadir."
+                      value={experience.tags?.join(", ") || ""}
+                      suggestions={availableSkills}
+                      onChange={(value) => updateExperience(experienceIndex, { tags: splitSkills(value) })}
+                    />
+                  </div>
+                  <div className="form-grid" style={{ gridTemplateColumns: "1fr 180px", gap: "12px", marginTop: "16px" }}>
+                    <label>Logro o destacado
+                      <textarea rows={2} placeholder="Ej. Reduje el tiempo de entrega un 20 %." value={experience.highlight ?? ""} onChange={(event) => updateExperience(experienceIndex, { highlight: event.target.value })} />
+                    </label>
+                    <label>Posición
+                      <select value={experience.highlightPlacement ?? "after"} onChange={(event) => updateExperience(experienceIndex, { highlightPlacement: event.target.value as "before" | "after" })}>
+                        <option value="before">Antes de actividades</option>
+                        <option value="after">Después de actividades</option>
+                      </select>
+                    </label>
+                  </div>
                   <div className="activities-heading"><span>Actividades realizadas</span><button className="text-button" type="button" onClick={() => updateExperience(experienceIndex, { activities: [...experience.activities, ""] })}>+ Actividad</button></div>
                   {experience.activities.map((activity, activityIndex) => (
                     <div className="inline-field" key={`${experience.id}-${activityIndex}`}>
@@ -301,14 +394,18 @@ export function DataEntryForm({ document, onCancel, onSave }: DataEntryFormProps
           <fieldset>
             <div className="fieldset-heading"><legend>{t("skills")}</legend></div>
             <div className="form-grid" style={{ gap: "24px" }}>
-              <label>
-                {t("hardSkills")}
-                <textarea rows={3} value={draft.hardSkills || ""} onChange={(event) => setDraft((current) => ({ ...current, hardSkills: event.target.value }))} placeholder={t("hardSkillsPlaceholder")} />
-              </label>
-              <label>
-                {t("softSkills")}
-                <textarea rows={3} value={draft.softSkills || ""} onChange={(event) => setDraft((current) => ({ ...current, softSkills: event.target.value }))} placeholder={t("softSkillsPlaceholder")} />
-              </label>
+              <SkillEditor
+                label={t("hardSkills")}
+                help="Incluye herramientas, software, técnicas y conocimientos que puedes demostrar; por ejemplo: Excel, Python, contabilidad o AutoCAD."
+                value={draft.hardSkills || ""}
+                onChange={(value) => setDraft((current) => ({ ...current, hardSkills: value }))}
+              />
+              <SkillEditor
+                label={t("softSkills")}
+                help="Incluye capacidades interpersonales y formas de trabajar; por ejemplo: liderazgo, comunicación, adaptación o trabajo en equipo."
+                value={draft.softSkills || ""}
+                onChange={(value) => setDraft((current) => ({ ...current, softSkills: value }))}
+              />
             </div>
           </fieldset>
 

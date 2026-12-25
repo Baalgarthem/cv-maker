@@ -30,3 +30,5 @@ Thumbs.db
 # Hidden Business & Dev Logic
 docs/
 AGENTS.md
+desktop.ini
+*.ico

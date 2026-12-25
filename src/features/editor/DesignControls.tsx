@@ -14,6 +14,10 @@ const fonts = [
   { label: "Times New Roman", value: '"Times New Roman", serif' },
 ];
 
+const MIN_FONT_SIZE = 3;
+const MAX_FONT_SIZE = 24;
+const clampFontSize = (value: number) => Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, value));
+
 export function DesignControls({ theme, templateId, onChange }: DesignControlsProps) {
   const { t } = useTranslation();
   const hasSidebar = templateId === "chronological" || templateId === "mixed";
@@ -23,6 +27,15 @@ export function DesignControls({ theme, templateId, onChange }: DesignControlsPr
   const isPhotoActive = !!theme.showProfilePicture;
   const isCompactActive = supportsCompactProfile && !!theme.compactProfessionalProfile;
   const isPersonalDataSepDisabled = isMindmap && isCompactActive;
+  const mainHeadingSize = clampFontSize(theme.mainHeadingSize ?? 24);
+  const headerContactFontSize = clampFontSize(theme.headerContactFontSize ?? theme.baseFontSize * 0.9);
+  const sectionHeadingSize = clampFontSize(theme.sectionHeadingSize ?? 13);
+  const sectionSubheadingSize = clampFontSize(theme.sectionSubheadingSize ?? 11);
+  const baseFontSize = clampFontSize(theme.baseFontSize);
+  const sidebarHeadingSize = clampFontSize(theme.sidebarHeadingSize ?? 12);
+  const sidebarSubheadingSize = clampFontSize(theme.sidebarSubheadingSize ?? 10);
+  const sidebarFontSize = clampFontSize(theme.sidebarFontSize ?? theme.baseFontSize);
+  const mainSectionStyle = isMindmap && theme.mainSectionStyle === "shrink" ? "classic" : (theme.mainSectionStyle || "classic");
 
   return (
     <section className="control-group" aria-labelledby="design-title">
@@ -45,12 +58,12 @@ export function DesignControls({ theme, templateId, onChange }: DesignControlsPr
 
           <label>{t("mainSectionStyle")}
             <select 
-              value={theme.mainSectionStyle || "classic"} 
+              value={mainSectionStyle}
               onChange={(event) => onChange({ mainSectionStyle: event.target.value as any })}
             >
               <option value="classic">{t("mainSectionStyleClassic")}</option>
               <option value="treemap">{t("mainSectionStyleTreemap")}</option>
-              <option value="shrink">{t("mainSectionStyleShrink")}</option>
+              <option value="shrink" disabled={isMindmap}>{t("mainSectionStyleShrink")}{isMindmap ? " — No aplica" : ""}</option>
             </select>
           </label>
 
@@ -169,8 +182,19 @@ export function DesignControls({ theme, templateId, onChange }: DesignControlsPr
             <input type="range" min="2" max="20" step="1" value={theme.sectionSpacing ?? 8} onChange={(event) => onChange({ sectionSpacing: Number(event.target.value) })} />
           </label>
           <label>
+            Separación vertical entre secciones <output>{theme.verticalSectionGap ?? (theme as ResumeTheme & { mindmapSectionGap?: number }).mindmapSectionGap ?? 8} mm</output>
+            <input
+              type="range"
+              min="2"
+              max="24"
+              step="1"
+              value={theme.verticalSectionGap ?? (theme as ResumeTheme & { mindmapSectionGap?: number }).mindmapSectionGap ?? 8}
+              onChange={(event) => onChange({ verticalSectionGap: Number(event.target.value) })}
+            />
+          </label>
+          <label>
             Espaciado entre elementos y tarjetas <output>{theme.itemSpacing ?? 3} mm</output>
-            <input type="range" min="0" max="8" step="0.5" value={theme.itemSpacing ?? 3} onChange={(event) => onChange({ itemSpacing: Number(event.target.value) })} />
+            <input type="range" min="0.5" max="8" step="0.5" value={theme.itemSpacing ?? 3} onChange={(event) => onChange({ itemSpacing: Number(event.target.value) })} />
           </label>
           <label style={{ opacity: hasSidebar ? 1 : 0.45, cursor: hasSidebar ? 'default' : 'not-allowed' }}>
             Espaciado en barra lateral {!hasSidebar && <span style={{ fontSize: '0.75em', opacity: 0.85 }}>(No aplica)</span>} <output>{theme.sidebarSectionSpacing ?? 6} mm</output>
@@ -188,66 +212,66 @@ export function DesignControls({ theme, templateId, onChange }: DesignControlsPr
 
           <span className="slider-category-title">Tamaños de texto y tipografía</span>
           <label>
-            Tu nombre (Título principal) <output>{theme.mainHeadingSize ?? 26} pt</output>
-            <input type="range" min="16" max="48" step="1" value={theme.mainHeadingSize ?? 26} onChange={(event) => onChange({ mainHeadingSize: Number(event.target.value) })} />
+            Tu nombre (Título principal) <output>{mainHeadingSize} pt</output>
+            <input type="range" min="3" max="24" step="0.5" value={mainHeadingSize} onChange={(event) => onChange({ mainHeadingSize: Number(event.target.value) })} />
           </label>
           <label>
-            Contactos de cabecera <output>{theme.headerContactFontSize ?? theme.baseFontSize * 0.9} pt</output>
-            <input type="range" min="8" max="16" step="0.5" value={theme.headerContactFontSize ?? theme.baseFontSize * 0.9} onChange={(event) => onChange({ headerContactFontSize: Number(event.target.value) })} />
+            Contactos de cabecera <output>{headerContactFontSize} pt</output>
+            <input type="range" min="3" max="24" step="0.5" value={headerContactFontSize} onChange={(event) => onChange({ headerContactFontSize: Number(event.target.value) })} />
           </label>
           <label>
-            Títulos de sección <output>{theme.sectionHeadingSize ?? 13} pt</output>
-            <input type="range" min="10" max="24" step="0.5" value={theme.sectionHeadingSize ?? 13} onChange={(event) => onChange({ sectionHeadingSize: Number(event.target.value) })} />
+            Títulos de sección <output>{sectionHeadingSize} pt</output>
+            <input type="range" min="3" max="24" step="0.5" value={sectionHeadingSize} onChange={(event) => onChange({ sectionHeadingSize: Number(event.target.value) })} />
           </label>
           <label>
-            Subtítulos (Empresas/Escuelas) <output>{theme.sectionSubheadingSize ?? 11} pt</output>
-            <input type="range" min="8" max="18" step="0.5" value={theme.sectionSubheadingSize ?? 11} onChange={(event) => onChange({ sectionSubheadingSize: Number(event.target.value) })} />
+            Subtítulos (Empresas/Escuelas) <output>{sectionSubheadingSize} pt</output>
+            <input type="range" min="3" max="24" step="0.5" value={sectionSubheadingSize} onChange={(event) => onChange({ sectionSubheadingSize: Number(event.target.value) })} />
           </label>
           <label>
-            Texto del cuerpo base <output>{theme.baseFontSize} pt</output>
-            <input type="range" min="8" max="14" step="0.5" value={theme.baseFontSize} onChange={(event) => onChange({ baseFontSize: Number(event.target.value) })} />
+            Texto del cuerpo base <output>{baseFontSize} pt</output>
+            <input type="range" min="3" max="24" step="0.5" value={baseFontSize} onChange={(event) => onChange({ baseFontSize: Number(event.target.value) })} />
           </label>
           <label>
             Interlineado general <output>{theme.lineHeight ?? 1.55}</output>
-            <input type="range" min="1.0" max="2.0" step="0.05" value={theme.lineHeight ?? 1.55} onChange={(event) => onChange({ lineHeight: Number(event.target.value) })} />
+            <input type="range" min="0" max="2.0" step="0.05" value={theme.lineHeight ?? 1.55} onChange={(event) => onChange({ lineHeight: Number(event.target.value) })} />
           </label>
 
           <span className="slider-category-title" style={{ opacity: hasSidebar ? 1 : 0.45 }}>Tamaños en barra lateral {!hasSidebar && <span style={{ fontSize: '0.75em', opacity: 0.85 }}>(No aplica)</span>}</span>
           <label style={{ opacity: hasSidebar ? 1 : 0.45, cursor: hasSidebar ? 'default' : 'not-allowed' }}>
-            Títulos en barra <output>{theme.sidebarHeadingSize ?? 12} pt</output>
+            Títulos en barra <output>{sidebarHeadingSize} pt</output>
             <input 
               disabled={!hasSidebar}
               type="range" 
-              min="10" 
+              min="3"
               max="24" 
               step="0.5" 
-              value={theme.sidebarHeadingSize ?? 12} 
+              value={sidebarHeadingSize}
               onChange={(event) => onChange({ sidebarHeadingSize: Number(event.target.value) })} 
               style={{ cursor: hasSidebar ? 'pointer' : 'not-allowed' }}
             />
           </label>
           <label style={{ opacity: hasSidebar ? 1 : 0.45, cursor: hasSidebar ? 'default' : 'not-allowed' }}>
-            Subtítulos en barra <output>{theme.sidebarSubheadingSize ?? 10} pt</output>
+            Subtítulos en barra <output>{sidebarSubheadingSize} pt</output>
             <input 
               disabled={!hasSidebar}
               type="range" 
-              min="8" 
-              max="18" 
+              min="3"
+              max="24"
               step="0.5" 
-              value={theme.sidebarSubheadingSize ?? 10} 
+              value={sidebarSubheadingSize}
               onChange={(event) => onChange({ sidebarSubheadingSize: Number(event.target.value) })} 
               style={{ cursor: hasSidebar ? 'pointer' : 'not-allowed' }}
             />
           </label>
           <label style={{ opacity: hasSidebar ? 1 : 0.45, cursor: hasSidebar ? 'default' : 'not-allowed' }}>
-            Texto base en barra <output>{theme.sidebarFontSize ?? theme.baseFontSize} pt</output>
+            Texto base en barra <output>{sidebarFontSize} pt</output>
             <input 
               disabled={!hasSidebar}
               type="range" 
-              min="8" 
-              max="14" 
+              min="3"
+              max="24"
               step="0.5" 
-              value={theme.sidebarFontSize ?? theme.baseFontSize} 
+              value={sidebarFontSize}
               onChange={(event) => onChange({ sidebarFontSize: Number(event.target.value) })} 
               style={{ cursor: hasSidebar ? 'pointer' : 'not-allowed' }}
             />
@@ -259,9 +283,9 @@ export function DesignControls({ theme, templateId, onChange }: DesignControlsPr
             <input 
               disabled={!isPhotoActive}
               type="range" 
-              min="0" 
+              min="0.5"
               max="8" 
-              step="1" 
+              step="0.5"
               value={theme.pictureFrameWidth} 
               onChange={(e) => onChange({ pictureFrameWidth: Number(e.target.value) })} 
               style={{ cursor: isPhotoActive ? 'pointer' : 'not-allowed' }}

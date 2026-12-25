@@ -132,6 +132,8 @@ export function App() {
             onToggleSidebar={toggleSectionSidebar}
             onUpdatePage={updateSectionPage}
             onUpdateSide={updateSectionSide}
+            theme={document.theme}
+            onThemeChange={updateTheme}
             templateId={document.templateId}
           />
         </aside>

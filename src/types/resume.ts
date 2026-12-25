@@ -26,6 +26,8 @@ export interface WorkExperience {
   isCurrent: boolean;
   context: string;
   tags?: string[];
+  highlight?: string;
+  highlightPlacement?: "before" | "after";
   activities: string[];
 }
 
@@ -81,12 +83,14 @@ export interface ResumeTheme {
   baseFontSize: number;
   sidebarFontSize?: number;
   headerContactFontSize?: number;
+  professionalSummaryFontSize?: number;
   mainHeadingSize?: number;
   sectionHeadingSize?: number;
   sectionSubheadingSize?: number;
   sidebarHeadingSize?: number;
   sidebarSubheadingSize?: number;
   sectionSpacing?: number;
+  verticalSectionGap?: number;
   sidebarSectionSpacing?: number;
   itemSpacing?: number;
   lineHeight?: number;

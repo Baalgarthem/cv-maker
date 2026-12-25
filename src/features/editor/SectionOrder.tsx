@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { DragEvent } from "react";
 import { useTranslation } from "../../i18n/LanguageContext";
-import type { ResumeSection, ResumeSectionId } from "../../types/resume";
+import type { ResumeSection, ResumeSectionId, ResumeTheme } from "../../types/resume";
 
 interface SectionOrderProps {
   sections: ResumeSection[];
@@ -10,6 +10,8 @@ interface SectionOrderProps {
   onToggleSidebar: (sectionId: ResumeSectionId) => void;
   onUpdatePage: (sectionId: ResumeSectionId, page: number) => void;
   onUpdateSide?: (sectionId: ResumeSectionId, side: "left" | "right" | "none") => void;
+  theme: ResumeTheme;
+  onThemeChange: (changes: Partial<ResumeTheme>) => void;
   templateId: string;
 }
 
@@ -20,6 +22,8 @@ export function SectionOrder({
   onToggleSidebar, 
   onUpdatePage, 
   onUpdateSide,
+  theme,
+  onThemeChange,
   templateId
 }: SectionOrderProps) {
   const { t } = useTranslation();
@@ -33,6 +37,7 @@ export function SectionOrder({
 
   const hasSidebar = templateId === "chronological" || templateId === "mixed";
   const isMindmap = templateId === "mindmap";
+  const professionalSummaryFontSize = Math.min(24, Math.max(3, theme.professionalSummaryFontSize ?? 11));
 
   return (
     <section className="control-group" aria-labelledby="sections-title">
@@ -41,6 +46,18 @@ export function SectionOrder({
         <h2 id="sections-title">Orden de secciones</h2>
       </div>
       <p className="control-help">Arrastra cada bloque para cambiar el orden o envíalos a una nueva página.</p>
+      <label className="section-text-size-control">
+        Tamaño de texto del perfil profesional
+        <output>{professionalSummaryFontSize} pt</output>
+        <input
+          type="range"
+          min="3"
+          max="24"
+          step="0.5"
+          value={professionalSummaryFontSize}
+          onChange={(event) => onThemeChange({ professionalSummaryFontSize: Number(event.target.value) })}
+        />
+      </label>
       <ol className="section-list">
         {sections.filter((s) => s.id !== "summary").map((section, index) => {
           const sectionPage = section.page || 1;
